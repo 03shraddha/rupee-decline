@@ -7,7 +7,7 @@
 <meta name="description" content="An interactive look at how India's rupee lost its purchasing power from 1990 to 2025." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --paper:#f4ede0;
@@ -25,7 +25,7 @@
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
-    font-family:'Courier Prime', Courier, monospace;
+    font-family:'Dancing Script', cursive;
     background:
       radial-gradient(circle at 20% 10%, rgba(180,140,80,0.06), transparent 40%),
       radial-gradient(circle at 80% 90%, rgba(180,140,80,0.05), transparent 40%),
@@ -33,7 +33,8 @@
     color:var(--ink);
     min-height:100vh;
     padding:32px 16px 64px;
-    line-height:1.6;
+    line-height:1.7;
+    font-size:17px;
   }
   .sheet{
     max-width:780px;
@@ -179,7 +180,7 @@
     display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;
   }
   .chip{
-    font-family:'Courier Prime', Courier, monospace;
+    font-family:'Dancing Script', cursive;
     font-size:11px;
     letter-spacing:0.8px;
     background:var(--paper-2);
@@ -505,7 +506,7 @@ const accent2 = '#5a4a32';
 const grid = 'rgba(26,22,18,0.08)';
 const fillBg = 'rgba(107,52,16,0.10)';
 
-Chart.defaults.font.family = "'Courier Prime', Courier, monospace";
+Chart.defaults.font.family = "'Dancing Script', cursive";
 Chart.defaults.font.size = 10;
 Chart.defaults.color = ink;
 
@@ -540,8 +541,8 @@ const purchChart = new Chart(document.getElementById('purchChart'), {
       tooltip:{
         backgroundColor:'#1a1612', titleColor:'#f4ede0', bodyColor:'#f4ede0',
         borderColor: accent, borderWidth:0.5, displayColors:false,
-        titleFont:{family:"'Courier Prime', Courier, monospace", size:11},
-        bodyFont:{family:"'Courier Prime', Courier, monospace", size:12},
+        titleFont:{family:"'Dancing Script', cursive", size:11},
+        bodyFont:{family:"'Dancing Script', cursive", size:12},
         callbacks:{ label: ctx => `₹${ctx.parsed.y.toFixed(1)} in ${ctx.label}` }
       }
     },
@@ -575,8 +576,8 @@ new Chart(document.getElementById('fxChart'), {
       tooltip:{
         backgroundColor:'#1a1612', titleColor:'#f4ede0', bodyColor:'#f4ede0',
         borderColor:accent2, borderWidth:0.5, displayColors:false,
-        titleFont:{family:"'Courier Prime', Courier, monospace", size:11},
-        bodyFont:{family:"'Courier Prime', Courier, monospace", size:12},
+        titleFont:{family:"'Dancing Script', cursive", size:11},
+        bodyFont:{family:"'Dancing Script', cursive", size:12},
         callbacks:{ label: ctx => `₹${ctx.parsed.y.toFixed(2)} per US$1` }
       }
     },

@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>On the Decay of the Hundred Rupee Note</title>
+<meta name="description" content="An interactive working paper visualising the declining purchasing power of the Indian rupee, 1990 to 2025." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=JetBrains+Mono:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4ede0;
+    --paper-2:#faf6ec;
+    --paper-3:#efe6d1;
+    --ink:#1a1612;
+    --ink-2:#3a2e1f;
+    --ink-3:#5a4a32;
+    --ink-4:#6b5a3e;
+    --rule:#c9bea7;
+    --rule-2:#b8aa8a;
+    --accent:#6b3410;
+    --accent-2:#8a4a1c;
+    --stamp:#9c2a1a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'EB Garamond', Georgia, serif;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(180,140,80,0.06), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(180,140,80,0.05), transparent 40%),
+      var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    padding:32px 16px 64px;
+    line-height:1.5;
+  }
+  .sheet{
+    max-width:780px;
+    margin:0 auto;
+    background:var(--paper);
+    border:0.5px solid var(--rule);
+    padding:36px 44px 32px;
+    position:relative;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.04), 0 18px 40px -24px rgba(60,40,10,0.18);
+  }
+  .sheet::before{
+    content:'';
+    position:absolute;inset:0;
+    background:repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(120,90,40,0.02) 3px, rgba(120,90,40,0.02) 4px);
+    pointer-events:none;
+  }
+  .sheet::after{
+    content:'';
+    position:absolute;inset:6px;
+    border:0.5px solid rgba(120,90,40,0.18);
+    pointer-events:none;
+  }
+  .stamp{
+    position:absolute;
+    top:18px;right:24px;
+    font-family:'Special Elite', monospace;
+    font-size:10px;
+    letter-spacing:1.6px;
+    color:var(--stamp);
+    border:1.5px solid var(--stamp);
+    padding:3px 8px;
+    transform:rotate(4deg);
+    opacity:0.7;
+  }
+  .head{
+    text-align:center;
+    border-bottom:1px solid var(--ink);
+    padding-bottom:18px;
+    margin-bottom:22px;
+  }
+  .vol{
+    font-family:'Special Elite', monospace;
+    font-size:10px;
+    letter-spacing:2px;
+    color:var(--ink-4);
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'EB Garamond', serif;
+    font-weight:500;
+    font-size:30px;
+    margin:0 0 6px;
+    letter-spacing:0.3px;
+  }
+  .subtitle{
+    font-style:italic;
+    font-size:15px;
+    color:var(--ink-3);
+    margin:0;
+  }
+  .byline{
+    font-family:'Special Elite', monospace;
+    font-size:10.5px;
+    letter-spacing:0.8px;
+    color:var(--ink-4);
+    margin-top:12px;
+  }
+  .abstract{
+    font-style:italic;
+    font-size:14.5px;
+    color:var(--ink-2);
+    text-align:justify;
+    padding:0 28px;
+    margin:0 0 22px;
+    position:relative;
+  }
+  .abstract::before{
+    content:'ABSTRACT.';
+    font-family:'Special Elite', monospace;
+    font-style:normal;
+    font-size:10px;
+    letter-spacing:1.5px;
+    color:var(--ink);
+    margin-right:8px;
+  }
+
+  .section-num{
+    font-family:'Special Elite', monospace;
+    font-size:11px;
+    letter-spacing:1.5px;
+    color:var(--ink-4);
+    margin-top:18px;
+    margin-bottom:6px;
+  }
+  h2{
+    font-family:'EB Garamond', serif;
+    font-weight:500;
+    font-size:18px;
+    margin:0 0 14px;
+    border-bottom:0.5px solid var(--rule);
+    padding-bottom:6px;
+    letter-spacing:0.2px;
+  }
+
+  .controls{
+    background:var(--paper-3);
+    border:0.5px solid var(--rule-2);
+    padding:14px 16px;
+    margin-bottom:16px;
+  }
+  .ctrl-label{
+    font-family:'Special Elite', monospace;
+    font-size:10px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--ink-4);
+    margin-bottom:8px;
+  }
+  .slider-wrap{
+    display:flex;align-items:center;gap:14px;
+  }
+  .pill{
+    font-family:'Special Elite', monospace;
+    font-size:13px;
+    background:var(--ink);
+    color:var(--paper);
+    padding:4px 10px;
+    min-width:54px;
+    text-align:center;
+    letter-spacing:0.5px;
+  }
+  input[type=range]{
+    flex:1;
+    appearance:none;
+    -webkit-appearance:none;
+    background:transparent;
+    height:24px;
+    cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:3px;background:var(--ink);
+  }
+  input[type=range]::-moz-range-track{
+    height:3px;background:var(--ink);
+  }
+  input[type=range]::-webkit-slider-thumb{
+    appearance:none;-webkit-appearance:none;
+    width:18px;height:18px;border-radius:50%;
+    background:var(--accent);
+    border:2px solid var(--paper);
+    margin-top:-8px;
+    box-shadow:0 0 0 1px var(--ink);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:18px;height:18px;border-radius:50%;
+    background:var(--accent);border:2px solid var(--paper);
+    box-shadow:0 0 0 1px var(--ink);
+  }
+  .quickpick{
+    display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;
+  }
+  .chip{
+    font-family:'Special Elite', monospace;
+    font-size:10.5px;
+    letter-spacing:0.8px;
+    background:var(--paper-2);
+    border:0.5px solid var(--rule-2);
+    padding:4px 10px;
+    cursor:pointer;
+    color:var(--ink-2);
+    transition:all .15s ease;
+  }
+  .chip:hover{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+
+  /* Hero "aha" card */
+  .aha{
+    background:var(--paper-2);
+    border:0.5px solid var(--rule-2);
+    padding:20px 22px;
+    margin-bottom:18px;
+    text-align:center;
+    position:relative;
+  }
+  .aha-eyebrow{
+    font-family:'Special Elite', monospace;
+    font-size:10px;letter-spacing:1.8px;
+    color:var(--ink-4);text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .aha-sentence{
+    font-family:'EB Garamond', serif;
+    font-size:19px;
+    line-height:1.45;
+    color:var(--ink);
+    font-style:italic;
+  }
+  .aha-sentence b{
+    font-style:normal;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:500;
+    background:linear-gradient(transparent 60%, rgba(156,42,26,0.18) 60%);
+    padding:0 3px;
+  }
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .card{
+    background:var(--paper-2);
+    border:0.5px solid var(--rule-2);
+    padding:13px 15px;
+  }
+  .lbl{
+    font-family:'Special Elite', monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:1.2px;
+    color:var(--ink-4);
+    margin-bottom:4px;
+  }
+  .val{
+    font-family:'JetBrains Mono', monospace;
+    font-size:22px;
+    font-weight:500;
+    color:var(--ink);
+  }
+  .val small{
+    font-family:'EB Garamond', serif;
+    font-style:italic;
+    font-size:12.5px;
+    color:var(--ink-3);
+    font-weight:400;
+    margin-left:4px;
+  }
+
+  /* Basket comparison */
+  .basket{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .item{
+    background:var(--paper-2);
+    border:0.5px solid var(--rule-2);
+    padding:10px 8px 12px;
+    text-align:center;
+    position:relative;
+  }
+  .item-ico{
+    font-size:22px;
+    line-height:1;
+    margin-bottom:4px;
+    filter:sepia(0.4) saturate(0.8);
+  }
+  .item-name{
+    font-family:'EB Garamond', serif;
+    font-style:italic;
+    font-size:12px;
+    color:var(--ink-3);
+    margin-bottom:6px;
+  }
+  .item-qty{
+    font-family:'JetBrains Mono', monospace;
+    font-size:15px;
+    font-weight:500;
+    color:var(--ink);
+  }
+  .item-qty .sub{
+    display:block;
+    font-family:'EB Garamond', serif;
+    font-style:italic;
+    font-size:11px;
+    color:var(--ink-4);
+    font-weight:400;
+    margin-top:2px;
+  }
+
+  .chart-wrap{
+    background:var(--paper-2);
+    border:0.5px solid var(--rule-2);
+    padding:12px 14px 10px;
+    margin-bottom:14px;
+  }
+  .chart-title{
+    font-family:'EB Garamond', serif;
+    font-size:13px;
+    font-style:italic;
+    color:var(--ink-3);
+    margin-bottom:6px;
+    display:flex;justify-content:space-between;align-items:baseline;
+  }
+  .chart-title b{
+    font-style:normal;font-weight:500;color:var(--ink);font-size:14px;
+  }
+  .chart-title .tag{
+    font-family:'Special Elite', monospace;
+    font-size:9.5px;letter-spacing:1.2px;color:var(--ink-4);
+  }
+
+  .eq{
+    text-align:center;
+    font-style:italic;
+    font-size:14px;
+    color:var(--ink-2);
+    margin:10px 0 6px;
+  }
+  .eq sub,.eq sup{font-size:10px}
+
+  .footnote{
+    border-top:0.5px solid var(--rule);
+    padding-top:12px;
+    margin-top:18px;
+    font-style:italic;
+    font-size:12px;
+    color:var(--ink-3);
+    text-align:center;
+  }
+  .footnote a{color:var(--ink-2);text-decoration:underline dotted;}
+
+  /* Animated highlight on metric flip */
+  @keyframes flip{
+    0%{background:rgba(156,42,26,0.18)}
+    100%{background:transparent}
+  }
+  .flip{animation:flip .8s ease}
+
+  @media (max-width:640px){
+    body{padding:16px 8px 40px}
+    .sheet{padding:24px 18px}
+    h1{font-size:23px}
+    .abstract{padding:0}
+    .basket{grid-template-columns:repeat(2,1fr)}
+    .grid2{grid-template-columns:1fr}
+    .stamp{top:10px;right:12px}
+  }
+</style>
+</head>
+<body>
+
+<main class="sheet" role="main">
+  <div class="stamp" aria-hidden="true">CONFIDENTIAL · DRAFT</div>
+
+  <header class="head">
+    <div class="vol">VOL. I &nbsp;·&nbsp; NO. 1 &nbsp;·&nbsp; MMXXV</div>
+    <h1>On the Secular Decay<br/>of the Hundred Rupee Note</h1>
+    <p class="subtitle">a working paper in applied monetary erosion, 1990 to 2025</p>
+    <p class="byline">SOURCES: WORLD BANK WDI · FP.CPI.TOTL · RBI · CEIC &nbsp;|&nbsp; BASE YEAR 2010 = 100</p>
+  </header>
+
+  <p class="abstract">
+    We document the long, quiet erosion of the Indian rupee's domestic purchasing power across three and a half decades. Drag the year below to step through the record: each control updates the basket, the metric cards, and both figures in lockstep.
+  </p>
+
+  <div class="section-num">§ 1 &nbsp;CONTROL</div>
+  <div class="controls">
+    <div class="ctrl-label">Set the base year of your hundred rupee note</div>
+    <div class="slider-wrap">
+      <span class="pill" id="ypMin">1990</span>
+      <input type="range" min="1990" max="2024" value="1995" step="1" id="yr" aria-label="Base year" />
+      <span class="pill" id="ypNow">1995</span>
+    </div>
+    <div class="quickpick" id="quickpick">
+      <button class="chip" data-y="1990">1990</button>
+      <button class="chip active" data-y="1995">1995</button>
+      <button class="chip" data-y="2000">2000</button>
+      <button class="chip" data-y="2008">2008</button>
+      <button class="chip" data-y="2014">2014</button>
+      <button class="chip" data-y="2020">2020</button>
+    </div>
+  </div>
+
+  <div class="section-num">§ 2 &nbsp;THE HEADLINE</div>
+  <div class="aha">
+    <div class="aha-eyebrow">In plain prose</div>
+    <p class="aha-sentence">
+      The same <b>₹100</b> note you held in <b id="ahaYear">1995</b><br/>
+      now buys what <b>₹<span id="ahaWorth">22</span></b> buys in 2025.
+    </p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="lbl">Cumulative inflation since <span class="y-out">1995</span></div>
+      <div class="val" id="cumInflVal"><span id="cumInfl">355</span>%</div>
+    </div>
+    <div class="card">
+      <div class="lbl">To match ₹100 of <span class="y-out">1995</span> today</div>
+      <div class="val" id="needTodayVal">₹<span id="needToday">455</span></div>
+    </div>
+  </div>
+
+  <div class="section-num">§ 3 &nbsp;THE BASKET</div>
+  <div class="basket" id="basket">
+    <div class="item">
+      <div class="item-ico">🍚</div>
+      <div class="item-name">rice, per kg</div>
+      <div class="item-qty"><span data-item="rice">5.0</span> kg<span class="sub">for ₹100 in <span class="y-out">1995</span></span></div>
+    </div>
+    <div class="item">
+      <div class="item-ico">🥛</div>
+      <div class="item-name">milk, per litre</div>
+      <div class="item-qty"><span data-item="milk">9.1</span> L<span class="sub">for ₹100 in <span class="y-out">1995</span></span></div>
+    </div>
+    <div class="item">
+      <div class="item-ico">⛽</div>
+      <div class="item-name">petrol, per litre</div>
+      <div class="item-qty"><span data-item="petrol">5.6</span> L<span class="sub">for ₹100 in <span class="y-out">1995</span></span></div>
+    </div>
+    <div class="item">
+      <div class="item-ico">📰</div>
+      <div class="item-name">cinema ticket</div>
+      <div class="item-qty"><span data-item="movie">5.0</span> seats<span class="sub">for ₹100 in <span class="y-out">1995</span></span></div>
+    </div>
+  </div>
+
+  <div class="section-num">§ 4 &nbsp;FIGURES</div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">
+      <span><b>Fig. 1.</b> &nbsp;real value of ₹100, deflated by Indian CPI</span>
+      <span class="tag">y AXIS: 2025 RUPEES</span>
+    </div>
+    <div style="position:relative;width:100%;height:220px">
+      <canvas id="purchChart" role="img" aria-label="Purchasing power of one hundred rupees over time"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">
+      <span><b>Fig. 2.</b> &nbsp;annual average USD per INR</span>
+      <span class="tag">y AXIS: ₹ PER $</span>
+    </div>
+    <div style="position:relative;width:100%;height:140px">
+      <canvas id="fxChart" role="img" aria-label="USD to INR exchange rate over time"></canvas>
+    </div>
+  </div>
+
+  <p class="eq">PP<sub>t</sub> &nbsp;=&nbsp; 100 · ( CPI<sub>base</sub> / CPI<sub>t</sub> )</p>
+
+  <p class="footnote">
+    CPI series from <a href="https://data.worldbank.org/indicator/FP.CPI.TOTL?locations=IN" target="_blank" rel="noopener">World Bank WDI</a> (2010 = 100); FX from RBI annual averages via CEIC and Wikipedia. Basket prices are indicative period averages from MoSPI and trade press; quantities scale linearly with CPI for comparative purposes. FY 2025 figures provisional.
+  </p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+/* World Bank CPI (2010=100), Indian inflation; RBI/Wikipedia USD-INR annual averages */
+const data = {
+  1990:{cpi:24.3, fx:17.50},
+  1991:{cpi:27.6, fx:22.74},
+  1992:{cpi:31.0, fx:28.16},
+  1993:{cpi:33.0, fx:31.36},
+  1994:{cpi:36.4, fx:31.40},
+  1995:{cpi:40.1, fx:32.43},
+  1996:{cpi:43.7, fx:35.50},
+  1997:{cpi:46.9, fx:36.36},
+  1998:{cpi:53.0, fx:41.33},
+  1999:{cpi:55.5, fx:43.12},
+  2000:{cpi:57.7, fx:44.94},
+  2001:{cpi:59.9, fx:47.19},
+  2002:{cpi:62.5, fx:48.61},
+  2003:{cpi:64.9, fx:46.58},
+  2004:{cpi:67.4, fx:45.32},
+  2005:{cpi:70.3, fx:44.10},
+  2006:{cpi:74.5, fx:45.31},
+  2007:{cpi:79.2, fx:41.35},
+  2008:{cpi:85.8, fx:43.51},
+  2009:{cpi:95.1, fx:48.41},
+  2010:{cpi:100.0,fx:45.73},
+  2011:{cpi:108.9,fx:46.67},
+  2012:{cpi:119.0,fx:53.44},
+  2013:{cpi:132.1,fx:58.60},
+  2014:{cpi:140.9,fx:61.03},
+  2015:{cpi:147.7,fx:64.15},
+  2016:{cpi:154.9,fx:67.20},
+  2017:{cpi:160.4,fx:65.12},
+  2018:{cpi:166.9,fx:68.39},
+  2019:{cpi:173.2,fx:70.42},
+  2020:{cpi:184.6,fx:74.10},
+  2021:{cpi:194.0,fx:73.92},
+  2022:{cpi:207.0,fx:78.60},
+  2023:{cpi:218.2,fx:82.57},
+  2024:{cpi:228.0,fx:83.67},
+  2025:{cpi:238.3,fx:84.60}
+};
+
+/* Indicative 2025 prices used to anchor the basket. Quantities for any base year scale by CPI ratio. */
+const price2025 = {
+  rice: 45,      /* ₹ per kg, common variety */
+  milk: 60,      /* ₹ per litre */
+  petrol: 105,   /* ₹ per litre, average metro */
+  movie: 250     /* ₹ average ticket */
+};
+
+const years = Object.keys(data).map(Number);
+const currentYear = 2025;
+
+const ink = '#1a1612';
+const accent = '#6b3410';
+const accent2 = '#5a4a32';
+const grid = 'rgba(26,22,18,0.08)';
+const fillBg = 'rgba(107,52,16,0.10)';
+
+Chart.defaults.font.family = "'JetBrains Mono', monospace";
+Chart.defaults.font.size = 10;
+Chart.defaults.color = ink;
+
+function purchSeries(baseYear){
+  const baseCPI = data[baseYear].cpi;
+  return years.map(y => +(100 * baseCPI / data[y].cpi).toFixed(2));
+}
+
+const purchChart = new Chart(document.getElementById('purchChart'), {
+  type:'line',
+  data:{
+    labels: years,
+    datasets:[{
+      label:'real value',
+      data: purchSeries(1995),
+      borderColor: accent,
+      backgroundColor: fillBg,
+      borderWidth: 1.8,
+      fill: true,
+      tension: 0.28,
+      pointRadius: 0,
+      pointHoverRadius: 4,
+      pointHoverBackgroundColor: accent,
+      pointHoverBorderColor: '#f4ede0',
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    animation:{duration:450, easing:'easeOutCubic'},
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'#1a1612', titleColor:'#f4ede0', bodyColor:'#f4ede0',
+        borderColor: accent, borderWidth:0.5, displayColors:false,
+        titleFont:{family:"'Special Elite', monospace", size:11},
+        bodyFont:{family:"'JetBrains Mono', monospace", size:12},
+        callbacks:{ label: ctx => `₹${ctx.parsed.y.toFixed(1)} in ${ctx.label}` }
+      }
+    },
+    scales:{
+      x:{grid:{color:grid, drawTicks:false}, ticks:{maxTicksLimit:8, color:ink}},
+      y:{grid:{color:grid}, ticks:{color:ink, callback:v=>'₹'+v}, beginAtZero:true}
+    }
+  }
+});
+
+new Chart(document.getElementById('fxChart'), {
+  type:'line',
+  data:{
+    labels: years,
+    datasets:[{
+      label:'USD/INR',
+      data: years.map(y => data[y].fx),
+      borderColor: accent2,
+      borderWidth: 1.5,
+      borderDash: [3,2],
+      fill: false,
+      tension: 0.2,
+      pointRadius: 0,
+      pointHoverRadius: 4,
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'#1a1612', titleColor:'#f4ede0', bodyColor:'#f4ede0',
+        borderColor:accent2, borderWidth:0.5, displayColors:false,
+        titleFont:{family:"'Special Elite', monospace", size:11},
+        bodyFont:{family:"'JetBrains Mono', monospace", size:12},
+        callbacks:{ label: ctx => `₹${ctx.parsed.y.toFixed(2)} per US$1` }
+      }
+    },
+    scales:{
+      x:{grid:{color:grid, drawTicks:false}, ticks:{maxTicksLimit:8, color:ink}},
+      y:{grid:{color:grid}, ticks:{color:ink, callback:v=>'₹'+v}, position:'right'}
+    }
+  }
+});
+
+const slider = document.getElementById('yr');
+const chips = document.querySelectorAll('.chip');
+const ypNow = document.getElementById('ypNow');
+const yOuts = document.querySelectorAll('.y-out');
+
+function fmtInIN(n){ return Math.round(n).toLocaleString('en-IN'); }
+
+function update(animate){
+  const yr = +slider.value;
+  const baseCPI = data[yr].cpi;
+  const nowCPI = data[currentYear].cpi;
+  const todayWorth = 100 * baseCPI / nowCPI;
+  const needToday = 100 * nowCPI / baseCPI;
+  const cumInfl = (nowCPI/baseCPI - 1) * 100;
+
+  ypNow.textContent = yr;
+  yOuts.forEach(el => el.textContent = yr);
+  document.getElementById('ahaYear').textContent = yr;
+  document.getElementById('ahaWorth').textContent = todayWorth.toFixed(2);
+  document.getElementById('cumInfl').textContent = fmtInIN(cumInfl);
+  document.getElementById('needToday').textContent = fmtInIN(needToday);
+
+  /* Basket: quantity affordable for ₹100 in 'yr', expressed in yr's price level.
+     yr-price ≈ 2025 price × (CPI[yr] / CPI[2025]) */
+  for(const item in price2025){
+    const yrPrice = price2025[item] * baseCPI / nowCPI;
+    const qty = 100 / yrPrice;
+    const el = document.querySelector(`[data-item="${item}"]`);
+    if(el){
+      el.textContent = qty >= 10 ? qty.toFixed(0) : qty.toFixed(1);
+    }
+  }
+
+  if(animate){
+    document.getElementById('ahaWorth').parentElement.classList.remove('flip');
+    void document.getElementById('ahaWorth').parentElement.offsetWidth;
+    document.getElementById('ahaWorth').parentElement.classList.add('flip');
+  }
+
+  purchChart.data.datasets[0].data = purchSeries(yr);
+  purchChart.update('none');
+
+  /* sync chips */
+  chips.forEach(c => c.classList.toggle('active', +c.dataset.y === yr));
+}
+
+slider.addEventListener('input', () => update(true));
+chips.forEach(c => c.addEventListener('click', () => {
+  slider.value = c.dataset.y;
+  update(true);
+}));
+
+update(false);
+</script>
+</body>
+</html>

@@ -1,8 +1,8 @@
+<table align="right"><tr><td><img width="400" src="docs/demo.gif" alt="Picking a year to see what 100 rupees from then is worth now"></td></tr></table>
+
 # On the Decay of the Hundred Rupee Note
 
 An interactive single-page working paper visualising the declining purchasing power of the Indian rupee, 1990 to 2025.
-
-![Picking a year to see what 100 rupees from then is worth now](docs/demo.gif)
 
 Light-mode, LaTeX-paper aesthetic with typewriter and Garamond typography. CPI series from the World Bank WDI (FP.CPI.TOTL, 2010 = 100). USD/INR annual averages from RBI / CEIC / Wikipedia.
 
